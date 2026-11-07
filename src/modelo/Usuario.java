@@ -1,6 +1,6 @@
 package modelo;
 
-public class Usuario {
+public abstract class Usuario {
 
     // Atributos
     private String correoElectronico;

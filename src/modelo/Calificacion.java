@@ -77,16 +77,18 @@ public class Calificacion {
         this.puntuacion = puntuacion;
     }
 
-    public void setFechaCalificacion(
-            LocalDate fechaCalificacion) {
+    public void setFechaCalificacion(LocalDate fechaCalificacion) {
 
-        if (fechaCalificacion == null) {
+        if (fechaCalificacion == null ||
+                fechaCalificacion.isAfter(LocalDate.now())) {
+
             throw new IllegalArgumentException(
-                    "La fecha de calificación no puede ser nula.");
+                    "La fecha de calificación no puede ser nula ni futura.");
         }
 
         this.fechaCalificacion = fechaCalificacion;
     }
+
 
     // toString
     @Override

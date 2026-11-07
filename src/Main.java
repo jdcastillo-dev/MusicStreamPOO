@@ -107,19 +107,99 @@ public class Main {
 
         aplicacion.registrarUsuario(usuario);
 
+        // Prueba de recarga de saldo
+        double saldoOriginal = usuario.getSaldo();
+
+        try {
+            usuario.recargarSaldo(5.00);
+
+            System.out.printf("Saldo después de recargar: $%.2f%n",
+                    usuario.getSaldo());
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+
+        } finally {
+            usuario.setSaldo(saldoOriginal);
+        }
+
+        // Prueba de recarga inválida
+        try {
+            usuario.recargarSaldo(-5.00);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+        }
+
+        // Prueba de polimorfismo
+        Usuario usuarioAdministrador = administrador;
+        Usuario usuarioCliente = usuario;
+
+        System.out.println(usuarioAdministrador);
+        System.out.println(usuarioCliente);
+
         // 8. Registro de canción comprada
         usuario.agregarCancionComprada(cancion1);
+
+        // Prueba de compra duplicada
+        try {
+            usuario.agregarCancionComprada(cancion1);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+        }
+
+        // Prueba de saldo insuficiente
+        double saldoAnterior = usuario.getSaldo();
+
+        try {
+            usuario.setSaldo(1.00);
+            usuario.agregarCancionComprada(cancion2);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+
+        } finally {
+            usuario.setSaldo(saldoAnterior);
+        }
 
         // 9. Lista de reproducción
         ListaReproduccion lista = new ListaReproduccion(
                 "Mis Favoritas",
                 LocalDate.now(),
-                new ArrayList<>(),
-                0.0
+                new ArrayList<>()
         );
 
         lista.agregarCancion(cancion1);
         usuario.agregarListaReproduccion(lista);
+
+        // Prueba de canción duplicada en la lista
+        try {
+            lista.agregarCancion(cancion1);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+        }
+
+        // Prueba de eliminación de canción inexistente
+        try {
+            lista.eliminarCancion(cancion2);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+        }
+
+        // Prueba de eliminación correcta
+        lista.eliminarCancion(cancion1);
+
+        System.out.println("Canción eliminada correctamente.");
+        System.out.println("Canciones restantes: "
+                + lista.getCanciones().size());
+        System.out.println("Calificación actual: "
+                + lista.getCalificacion());
+
+        // Restaurar la canción para las demás pruebas
+        lista.agregarCancion(cancion1);
 
         // 10. Calificación
         Calificacion calificacion = new Calificacion(
@@ -128,6 +208,19 @@ public class Main {
                 5.0,
                 LocalDate.now()
         );
+
+        // Prueba de fecha de calificación futura
+        try {
+            Calificacion calificacionInvalida = new Calificacion(
+                    usuario,
+                    cancion1,
+                    4.5,
+                    LocalDate.now().plusDays(1)
+            );
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+        }
 
         // MOSTRAR RESULTADOS
 

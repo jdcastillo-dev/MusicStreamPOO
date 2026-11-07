@@ -15,8 +15,7 @@ public class ListaReproduccion {
     // Constructor
     public ListaReproduccion(String nombre,
                              LocalDate fechaCreacion,
-                             ArrayList<Cancion> canciones,
-                             double calificacion) {
+                             ArrayList<Cancion> canciones) {
 
         setNombre(nombre);
         setFechaCreacion(fechaCreacion);
@@ -94,18 +93,29 @@ public class ListaReproduccion {
                     "La canción no puede ser nula.");
         }
 
-        if (!canciones.contains(cancion)) {
-            canciones.add(cancion);
-            calcularCalificacion();
+        if (canciones.contains(cancion)) {
+            throw new IllegalArgumentException(
+                    "La canción ya existe en la lista de reproducción.");
         }
+
+        canciones.add(cancion);
+        calcularCalificacion();
     }
 
     // Eliminar una canción
     public void eliminarCancion(Cancion cancion) {
 
-        if (canciones.remove(cancion)) {
-            calcularCalificacion();
+        if (cancion == null) {
+            throw new IllegalArgumentException(
+                    "La canción no puede ser nula.");
         }
+
+        if (!canciones.remove(cancion)) {
+            throw new IllegalArgumentException(
+                    "La canción no existe en la lista de reproducción.");
+        }
+
+        calcularCalificacion();
     }
 
     // Calcular promedio de calificaciones

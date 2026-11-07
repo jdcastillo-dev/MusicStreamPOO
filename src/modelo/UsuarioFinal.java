@@ -1,4 +1,3 @@
-
 package modelo;
 
 import java.time.LocalDate;
@@ -29,10 +28,10 @@ public class UsuarioFinal extends Usuario {
 
         super(correoElectronico, nombreUsuario, contrasenia);
 
-        this.nombreCompleto = nombreCompleto;
-        this.fechaNacimiento = fechaNacimiento;
-        this.nacionalidad = nacionalidad;
-        this.cedula = cedula;
+        setNombreCompleto(nombreCompleto);
+        setFechaNacimiento(fechaNacimiento);
+        setNacionalidad(nacionalidad);
+        setCedula(cedula);
         this.avatar = avatar;
         this.saldo = 4.99;
         this.cancionesCompradas = new ArrayList<>();
@@ -54,10 +53,10 @@ public class UsuarioFinal extends Usuario {
 
         super(correoElectronico, nombreUsuario, contrasenia);
 
-        this.nombreCompleto = nombreCompleto;
-        this.fechaNacimiento = fechaNacimiento;
-        this.nacionalidad = nacionalidad;
-        this.cedula = cedula;
+        setNombreCompleto(nombreCompleto);
+        setFechaNacimiento(fechaNacimiento);
+        setNacionalidad(nacionalidad);
+        setCedula(cedula);
         this.avatar = avatar;
 
         setSaldo(saldo);
@@ -100,18 +99,44 @@ public class UsuarioFinal extends Usuario {
 
     // Setters
     public void setNombreCompleto(String nombreCompleto) {
+
+        if (nombreCompleto == null || nombreCompleto.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El nombre completo no puede estar vacío.");
+        }
+
         this.nombreCompleto = nombreCompleto;
     }
 
     public void setFechaNacimiento(LocalDate fechaNacimiento) {
+
+        if (fechaNacimiento == null ||
+                fechaNacimiento.isAfter(LocalDate.now())) {
+
+            throw new IllegalArgumentException(
+                    "La fecha de nacimiento no es válida.");
+        }
+
         this.fechaNacimiento = fechaNacimiento;
     }
 
     public void setNacionalidad(String nacionalidad) {
+
+        if (nacionalidad == null || nacionalidad.isBlank()) {
+            throw new IllegalArgumentException(
+                    "La nacionalidad no puede estar vacía.");
+        }
+
         this.nacionalidad = nacionalidad;
     }
 
     public void setCedula(String cedula) {
+
+        if (cedula == null || cedula.isBlank()) {
+            throw new IllegalArgumentException(
+                    "La cédula no puede estar vacía.");
+        }
+
         this.cedula = cedula;
     }
 
@@ -127,6 +152,26 @@ public class UsuarioFinal extends Usuario {
         }
 
         this.saldo = saldo;
+    }
+
+    // Recargar saldo del usuario
+    public void recargarSaldo(double monto) {
+
+        if (!Double.isFinite(monto) || monto <= 0) {
+            throw new IllegalArgumentException(
+                    "El monto de recarga debe ser mayor a cero.");
+        }
+
+        if (Math.abs(monto * 100 -
+                Math.rint(monto * 100)) > 0.000001) {
+            throw new IllegalArgumentException(
+                    "El monto debe tener máximo dos decimales.");
+        }
+
+        double nuevoSaldo = Math.round(
+                (saldo + monto) * 100.0) / 100.0;
+
+        setSaldo(nuevoSaldo);
     }
 
     public void setCancionesCompradas(
@@ -156,22 +201,46 @@ public class UsuarioFinal extends Usuario {
     // Agregar una canción comprada
     public void agregarCancionComprada(Cancion cancion) {
 
-        if (cancion != null &&
-                !cancionesCompradas.contains(cancion)) {
-
-            cancionesCompradas.add(cancion);
+        if (cancion == null) {
+            throw new IllegalArgumentException(
+                    "La canción no puede ser nula.");
         }
+
+        if (cancionesCompradas.contains(cancion)) {
+            throw new IllegalArgumentException(
+                    "El usuario ya compró esta canción.");
+        }
+
+        double precio = cancion.getPrecio();
+
+        if (saldo < precio) {
+            throw new IllegalArgumentException(
+                    "Saldo insuficiente para comprar la canción.");
+        }
+
+        // Descontar el precio
+        setSaldo(Math.round((saldo - precio) * 100.0) / 100.0);
+
+        // Registrar la canción comprada
+        cancionesCompradas.add(cancion);
     }
+
 
     // Agregar una lista de reproducción
     public void agregarListaReproduccion(
             ListaReproduccion lista) {
 
-        if (lista != null &&
-                !listasReproduccion.contains(lista)) {
-
-            listasReproduccion.add(lista);
+        if (lista == null) {
+            throw new IllegalArgumentException(
+                    "La lista de reproducción no puede ser nula.");
         }
+
+        if (listasReproduccion.contains(lista)) {
+            throw new IllegalArgumentException(
+                    "La lista de reproducción ya está agregada.");
+        }
+
+        listasReproduccion.add(lista);
     }
 
     // toString
