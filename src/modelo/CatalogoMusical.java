@@ -93,6 +93,48 @@ public class CatalogoMusical {
         return null;
     }
 
+    // Buscar canciones por género
+    public ArrayList<Cancion> buscarPorGenero(String genero) {
+
+        if (genero == null || genero.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El género no puede estar vacío.");
+        }
+
+        ArrayList<Cancion> cancionesEncontradas = new ArrayList<>();
+
+        for (Cancion cancion : canciones) {
+
+            if (cancion.getGenero().equalsIgnoreCase(genero.trim())) {
+                cancionesEncontradas.add(cancion);
+            }
+        }
+
+        return cancionesEncontradas;
+    }
+
+
+    // Buscar canciones por artista
+    public ArrayList<Cancion> buscarPorArtista(String nombreArtista) {
+
+        if (nombreArtista == null || nombreArtista.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El nombre del artista no puede estar vacío.");
+        }
+
+        ArrayList<Cancion> cancionesEncontradas = new ArrayList<>();
+
+        for (Cancion cancion : canciones) {
+
+            if (cancion.getArtista().getNombre()
+                    .equalsIgnoreCase(nombreArtista.trim())) {
+
+                cancionesEncontradas.add(cancion);
+            }
+        }
+
+        return cancionesEncontradas;
+    }
     // Mostrar canciones del catálogo
     public void mostrarCanciones() {
 

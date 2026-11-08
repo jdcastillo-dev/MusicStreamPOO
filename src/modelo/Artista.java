@@ -67,6 +67,13 @@ public class Artista {
                     "El tipo de artista no puede estar vacío.");
         }
 
+        if (!tipoArtista.equalsIgnoreCase("Solista")
+                && !tipoArtista.equalsIgnoreCase("Banda")) {
+
+            throw new IllegalArgumentException(
+                    "El tipo de artista debe ser Solista o Banda.");
+        }
+
         this.tipoArtista = tipoArtista;
     }
 

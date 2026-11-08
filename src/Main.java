@@ -351,6 +351,54 @@ public class Main {
 
             System.out.println("Canción no encontrada.");
         }
+        seccion("9. BÚSQUEDA POR GÉNERO");
+
+        ArrayList<Cancion> porGenero =
+                catalogo.buscarPorGenero("Reguetón");
+
+        if (porGenero.isEmpty()) {
+
+            System.out.println(
+                    "No se encontraron canciones de ese género.");
+
+        } else {
+
+            for (Cancion cancion : porGenero) {
+                mostrarCancion(cancion);
+            }
+        }
+
+
+        seccion("10. BÚSQUEDA POR ARTISTA");
+
+        ArrayList<Cancion> porArtista =
+                catalogo.buscarPorArtista("Bad Bunny");
+
+        if (porArtista.isEmpty()) {
+
+            System.out.println(
+                    "No se encontraron canciones de ese artista.");
+
+        } else {
+
+            for (Cancion cancion : porArtista) {
+                mostrarCancion(cancion);
+            }
+        }
+        seccion("11. PRUEBA DE VALIDACIÓN DE ARTISTA");
+
+        try {
+
+            Artista artistaInvalido = new Artista(
+                    "Artista Prueba",
+                    "Costa Rica",
+                    "Tipo Invalido",
+                    new ArrayList<>()
+            );
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+        }
 
         titulo("PRUEBAS FINALIZADAS");
     }
