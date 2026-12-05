@@ -1,10 +1,11 @@
-package modelo;
+package cr.ac.ucenfotec.bl.entities;
 
 import java.util.ArrayList;
 
 public class Artista {
 
     // Atributos
+    private int idArtista;
     private String nombre;
     private String nacionalidad;
     private String tipoArtista;
@@ -22,7 +23,20 @@ public class Artista {
         setCanciones(canciones);
     }
 
+    // Constructor para recuperar artistas de la base de datos
+    public Artista(int idArtista, String nombre,
+                   String nacionalidad, String tipoArtista,
+                   ArrayList<Cancion> canciones) {
+
+        this(nombre, nacionalidad, tipoArtista, canciones);
+        setIdArtista(idArtista);
+    }
+
     // Getters
+    public int getIdArtista() {
+        return idArtista;
+    }
+
     public String getNombre() {
         return nombre;
     }
@@ -40,6 +54,17 @@ public class Artista {
     }
 
     // Setters
+
+    public void setIdArtista(int idArtista) {
+
+        if (idArtista <= 0) {
+            throw new IllegalArgumentException(
+                    "El ID del artista debe ser mayor que cero.");
+        }
+
+        this.idArtista = idArtista;
+    }
+
     public void setNombre(String nombre) {
 
         if (nombre == null || nombre.isBlank()) {
@@ -122,7 +147,8 @@ public class Artista {
     @Override
     public String toString() {
         return "Artista{" +
-                "nombre='" + nombre + '\'' +
+                "idArtista=" + idArtista +
+                ", nombre='" + nombre + '\'' +
                 ", nacionalidad='" + nacionalidad + '\'' +
                 ", tipoArtista='" + tipoArtista + '\'' +
                 ", cantidadCanciones=" + canciones.size() +

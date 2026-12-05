@@ -1,10 +1,12 @@
-package modelo;
+package cr.ac.ucenfotec.bl.entities;
 
 import java.time.LocalDate;
 
 public class Cancion {
 
     // Atributos
+    private int idCancion;
+    private String rutaAudio;
     private String nombre;
     private String genero;
     private Artista artista;
@@ -38,7 +40,44 @@ public class Cancion {
         setPrecio(precio);
     }
 
+    // Constructor para registrar canciones
+    public Cancion(String nombre, String genero,
+                   Artista artista, Artista compositor,
+                   LocalDate fechaLanzamiento, Album album,
+                   String caratula, double calificacion,
+                   double precio, String rutaAudio) {
+
+        this(nombre, genero, artista, compositor,
+                fechaLanzamiento, album, caratula,
+                calificacion, precio);
+
+        setRutaAudio(rutaAudio);
+    }
+
+    // Constructor para recuperar canciones de MySQL
+    public Cancion(int idCancion, String nombre,
+                   String genero, Artista artista,
+                   Artista compositor, LocalDate fechaLanzamiento,
+                   Album album, String caratula,
+                   double calificacion, double precio,
+                   String rutaAudio) {
+
+        this(nombre, genero, artista, compositor,
+                fechaLanzamiento, album, caratula,
+                calificacion, precio, rutaAudio);
+
+        setIdCancion(idCancion);
+    }
+
     // Getters
+    public int getIdCancion() {
+        return idCancion;
+    }
+
+    public String getRutaAudio() {
+        return rutaAudio;
+    }
+
     public String getNombre() {
         return nombre;
     }
@@ -76,6 +115,26 @@ public class Cancion {
     }
 
     // Setters
+    public void setIdCancion(int idCancion) {
+
+        if (idCancion <= 0) {
+            throw new IllegalArgumentException(
+                    "El ID de la cancion debe ser mayor que cero.");
+        }
+
+        this.idCancion = idCancion;
+    }
+
+    public void setRutaAudio(String rutaAudio) {
+
+        if (rutaAudio == null || rutaAudio.isBlank()) {
+            throw new IllegalArgumentException(
+                    "La ruta del audio no puede estar vacia.");
+        }
+
+        this.rutaAudio = rutaAudio;
+    }
+
     public void setNombre(String nombre) {
 
         if (nombre == null || nombre.isBlank()) {
@@ -132,12 +191,18 @@ public class Cancion {
 
     public void setCaratula(String caratula) {
 
-        if (caratula == null || caratula.isBlank()) {
-            throw new IllegalArgumentException(
-                    "La carátula no puede estar vacía.");
-        }
+        if (album != null) {
 
-        this.caratula = caratula;
+            this.caratula = album.getCaratula();
+
+        } else if (caratula == null || caratula.isBlank()) {
+
+            this.caratula = "default.png";
+
+        } else {
+
+            this.caratula = caratula;
+        }
     }
 
     public void setCalificacion(double calificacion) {
@@ -176,24 +241,20 @@ public class Cancion {
     public String toString() {
 
         return "Cancion{" +
-                "nombre='" + nombre + '\'' +
+                "idCancion=" + idCancion +
+                ", nombre='" + nombre + '\'' +
                 ", genero='" + genero + '\'' +
-                ", artista='" +
-                (artista != null
-                        ? artista.getNombre()
-                        : "Sin artista") + '\'' +
-                ", compositor='" +
-                (compositor != null
-                        ? compositor.getNombre()
-                        : "Sin compositor") + '\'' +
+                ", artista='" + artista.getNombre() + '\'' +
+                ", compositor='" + compositor.getNombre() + '\'' +
                 ", fechaLanzamiento=" + fechaLanzamiento +
                 ", album='" +
                 (album != null
                         ? album.getNombre()
-                        : "Sin álbum") + '\'' +
+                        : "Sin album") + '\'' +
                 ", caratula='" + caratula + '\'' +
                 ", calificacion=" + calificacion +
                 ", precio=$" + precio +
+                ", rutaAudio='" + rutaAudio + '\'' +
                 '}';
     }
 }

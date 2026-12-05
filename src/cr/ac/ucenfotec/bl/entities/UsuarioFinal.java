@@ -1,4 +1,4 @@
-package modelo;
+package cr.ac.ucenfotec.bl.entities;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -32,7 +32,7 @@ public class UsuarioFinal extends Usuario {
         setFechaNacimiento(fechaNacimiento);
         setNacionalidad(nacionalidad);
         setCedula(cedula);
-        this.avatar = avatar;
+        setAvatar(avatar);
         this.saldo = 4.99;
         this.cancionesCompradas = new ArrayList<>();
         this.listasReproduccion = new ArrayList<>();
@@ -57,11 +57,34 @@ public class UsuarioFinal extends Usuario {
         setFechaNacimiento(fechaNacimiento);
         setNacionalidad(nacionalidad);
         setCedula(cedula);
-        this.avatar = avatar;
+        setAvatar(avatar);
 
         setSaldo(saldo);
         setCancionesCompradas(cancionesCompradas);
         setListasReproduccion(listasReproduccion);
+    }
+
+    // Constructor para recuperar usuarios desde la base de datos
+    public UsuarioFinal(String correoElectronico,
+                        String nombreUsuario,
+                        String nombreCompleto,
+                        LocalDate fechaNacimiento,
+                        String nacionalidad,
+                        String cedula,
+                        String avatar,
+                        double saldo) {
+
+        super(correoElectronico, nombreUsuario);
+
+        setNombreCompleto(nombreCompleto);
+        setFechaNacimiento(fechaNacimiento);
+        setNacionalidad(nacionalidad);
+        setCedula(cedula);
+        setAvatar(avatar);
+        setSaldo(saldo);
+
+        this.cancionesCompradas = new ArrayList<>();
+        this.listasReproduccion = new ArrayList<>();
     }
 
     // Getters
@@ -111,10 +134,10 @@ public class UsuarioFinal extends Usuario {
     public void setFechaNacimiento(LocalDate fechaNacimiento) {
 
         if (fechaNacimiento == null ||
-                fechaNacimiento.isAfter(LocalDate.now())) {
+                fechaNacimiento.isAfter(LocalDate.now().minusYears(18))) {
 
             throw new IllegalArgumentException(
-                    "La fecha de nacimiento no es válida.");
+                    "El usuario debe ser mayor de edad.");
         }
 
         this.fechaNacimiento = fechaNacimiento;
@@ -124,10 +147,28 @@ public class UsuarioFinal extends Usuario {
 
         if (nacionalidad == null || nacionalidad.isBlank()) {
             throw new IllegalArgumentException(
-                    "La nacionalidad no puede estar vacía.");
+                    "La nacionalidad no puede estar vacia.");
         }
 
-        this.nacionalidad = nacionalidad;
+        String[] nacionalidadesPermitidas = {
+                "Costa Rica",
+                "Panama",
+                "Guatemala",
+                "Honduras",
+                "El Salvador",
+                "Nicaragua"
+        };
+
+        for (String pais : nacionalidadesPermitidas) {
+
+            if (pais.equalsIgnoreCase(nacionalidad.trim())) {
+                this.nacionalidad = pais;
+                return;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "La nacionalidad no esta permitida.");
     }
 
     public void setCedula(String cedula) {
@@ -141,7 +182,12 @@ public class UsuarioFinal extends Usuario {
     }
 
     public void setAvatar(String avatar) {
-        this.avatar = avatar;
+
+        if (avatar == null || avatar.isBlank()) {
+            this.avatar = "default.png";
+        } else {
+            this.avatar = avatar;
+        }
     }
 
     public void setSaldo(double saldo) {
@@ -225,7 +271,6 @@ public class UsuarioFinal extends Usuario {
         cancionesCompradas.add(cancion);
     }
 
-
     // Agregar una lista de reproducción
     public void agregarListaReproduccion(
             ListaReproduccion lista) {
@@ -247,7 +292,8 @@ public class UsuarioFinal extends Usuario {
     @Override
     public String toString() {
         return "UsuarioFinal{" +
-                "nombreCompleto='" + nombreCompleto + '\'' +
+                "idUsuario=" + getIdUsuario() +
+                ", nombreCompleto='" + nombreCompleto + '\'' +
                 ", fechaNacimiento=" + fechaNacimiento +
                 ", nacionalidad='" + nacionalidad + '\'' +
                 ", cedula='" + cedula + '\'' +
@@ -259,5 +305,3 @@ public class UsuarioFinal extends Usuario {
                 '}';
     }
 }
-
-

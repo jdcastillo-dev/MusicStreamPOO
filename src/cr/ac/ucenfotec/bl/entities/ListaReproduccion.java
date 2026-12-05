@@ -1,4 +1,4 @@
-package modelo;
+package cr.ac.ucenfotec.bl.entities;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

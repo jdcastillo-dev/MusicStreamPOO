@@ -1,4 +1,4 @@
-package modelo;
+package cr.ac.ucenfotec.bl.entities;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -6,6 +6,7 @@ import java.util.ArrayList;
 public class Album {
 
     // Atributos
+    private int idAlbum;
     private String nombre;
     private Artista artista;
     private LocalDate fechaLanzamiento;
@@ -26,7 +27,20 @@ public class Album {
         setCanciones(canciones);
     }
 
+    // Constructor para recuperar albumes de la base de datos
+    public Album(int idAlbum, String nombre, Artista artista,
+                 LocalDate fechaLanzamiento, String caratula,
+                 ArrayList<Cancion> canciones) {
+
+        this(nombre, artista, fechaLanzamiento, caratula, canciones);
+        setIdAlbum(idAlbum);
+    }
+
     // Getters
+    public int getIdAlbum() {
+        return idAlbum;
+    }
+
     public String getNombre() {
         return nombre;
     }
@@ -48,6 +62,16 @@ public class Album {
     }
 
     // Setters
+    public void setIdAlbum(int idAlbum) {
+
+        if (idAlbum <= 0) {
+            throw new IllegalArgumentException(
+                    "El ID del album debe ser mayor que cero.");
+        }
+
+        this.idAlbum = idAlbum;
+    }
+
     public void setNombre(String nombre) {
 
         if (nombre == null || nombre.isBlank()) {
@@ -147,7 +171,8 @@ public class Album {
     @Override
     public String toString() {
         return "Album{" +
-                "nombre='" + nombre + '\'' +
+                "idAlbum=" + idAlbum +
+                ", nombre='" + nombre + '\'' +
                 ", artista=" +
                 (artista != null
                         ? artista.getNombre()

@@ -1,4 +1,4 @@
-package modelo;
+package cr.ac.ucenfotec.bl.entities;
 
 public class Administrador extends Usuario {
 
@@ -11,13 +11,20 @@ public class Administrador extends Usuario {
         super(correoElectronico, nombreUsuario, contrasenia);
     }
 
+    // Constructor para recuperar administradores desde la base de datos
+    public Administrador(String correoElectronico,
+                         String nombreUsuario) {
+
+        super(correoElectronico, nombreUsuario);
+    }
+
     // toString
     @Override
     public String toString() {
         return "Administrador{" +
-                "correoElectronico='" + getCorreoElectronico() + '\'' +
+                "idUsuario=" + getIdUsuario() +
+                ", correoElectronico='" + getCorreoElectronico() + '\'' +
                 ", nombreUsuario='" + getNombreUsuario() + '\'' +
                 '}';
     }
 }
-

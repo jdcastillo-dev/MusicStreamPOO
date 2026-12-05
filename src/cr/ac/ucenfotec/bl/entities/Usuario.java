@@ -1,8 +1,9 @@
-package modelo;
+package cr.ac.ucenfotec.bl.entities;
 
 public abstract class Usuario {
 
     // Atributos
+    private int idUsuario;
     private String correoElectronico;
     private String nombreUsuario;
     private String contrasenia;
@@ -18,7 +19,19 @@ public abstract class Usuario {
         setContrasenia(contrasenia);
     }
 
+    // Constructor para recuperar usuarios desde la base de datos
+    protected Usuario(String correoElectronico,
+                      String nombreUsuario) {
+
+        setCorreoElectronico(correoElectronico);
+        setNombreUsuario(nombreUsuario);
+    }
+
     // Getters
+    public int getIdUsuario() {
+        return idUsuario;
+    }
+
     public String getCorreoElectronico() {
         return correoElectronico;
     }
@@ -32,6 +45,17 @@ public abstract class Usuario {
     }
 
     // Setters
+    public void setIdUsuario(int idUsuario) {
+
+        if (idUsuario <= 0) {
+
+            throw new IllegalArgumentException(
+                    "El ID del usuario debe ser mayor a cero.");
+        }
+
+        this.idUsuario = idUsuario;
+    }
+
     public void setCorreoElectronico(String correoElectronico) {
 
         if (correoElectronico == null ||
@@ -76,9 +100,9 @@ public abstract class Usuario {
     @Override
     public String toString() {
         return "Usuario{" +
-                "correoElectronico='" + correoElectronico + '\'' +
+                "idUsuario=" + idUsuario +
+                ", correoElectronico='" + correoElectronico + '\'' +
                 ", nombreUsuario='" + nombreUsuario + '\'' +
                 '}';
     }
 }
-
