@@ -6,6 +6,7 @@ import java.util.ArrayList;
 public class ListaReproduccion {
 
     // Atributos
+    private int idLista;
     private String nombre;
     private LocalDate fechaCreacion;
     private ArrayList<Cancion> canciones;
@@ -22,7 +23,18 @@ public class ListaReproduccion {
         setCanciones(canciones);
     }
 
+    // Constructor para listas recuperadas de MySQL
+    public ListaReproduccion(int idLista, String nombre, LocalDate fechaCreacion,
+                             ArrayList<Cancion> canciones) {
+        this(nombre, fechaCreacion, canciones);
+        this.idLista = idLista;
+    }
+
     // Getters
+    public int getIdLista() {
+        return idLista;
+    }
+
     public String getNombre() {
         return nombre;
     }

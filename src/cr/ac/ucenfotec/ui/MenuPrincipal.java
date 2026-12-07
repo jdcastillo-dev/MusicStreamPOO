@@ -3,6 +3,7 @@ package cr.ac.ucenfotec.ui;
 import cr.ac.ucenfotec.bl.entities.Administrador;
 import cr.ac.ucenfotec.bl.entities.Usuario;
 import cr.ac.ucenfotec.bl.entities.UsuarioFinal;
+import cr.ac.ucenfotec.bl.logic.ColaReproduccion;
 import cr.ac.ucenfotec.tl.ControladorUsuarios;
 import cr.ac.ucenfotec.tl.ControladorCatalogo;
 import cr.ac.ucenfotec.bl.entities.Artista;
@@ -12,18 +13,21 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.math.BigDecimal;
 
 public class MenuPrincipal {
 
     private final Scanner scanner;
     private final ControladorUsuarios controlador;
     private final ControladorCatalogo controladorCatalogo;
+    private final MenuBiblioteca menuBiblioteca;
 
     // Constructor
     public MenuPrincipal() {
         this.scanner = new Scanner(System.in);
         this.controlador = new ControladorUsuarios();
         this.controladorCatalogo = new ControladorCatalogo();
+        this.menuBiblioteca = new MenuBiblioteca(scanner, controladorCatalogo, controlador);
     }
 
     // Iniciar aplicacion
@@ -215,18 +219,18 @@ public class MenuPrincipal {
 
         System.out.println("Bienvenido, " + usuario.getNombreUsuario());
 
-        if (usuario instanceof Administrador) {
-
-            menuAdministrador((Administrador) usuario);
-
-        } else if (usuario instanceof UsuarioFinal) {
-
-            menuUsuarioFinal((UsuarioFinal) usuario);
+        try (ColaReproduccion cola = menuBiblioteca.crearCola()) {
+            if (usuario instanceof Administrador administrador) {
+                menuAdministrador(administrador, cola);
+            } else if (usuario instanceof UsuarioFinal usuarioFinal) {
+                menuBiblioteca.mostrarListasPersonales(usuarioFinal);
+                menuUsuarioFinal(usuarioFinal, cola);
+            }
         }
     }
 
     // Menu del administrador
-    private void menuAdministrador(Administrador administrador) {
+    private void menuAdministrador(Administrador administrador, ColaReproduccion cola) {
 
         String opcion;
 
@@ -241,6 +245,8 @@ public class MenuPrincipal {
             System.out.println("4. Consultar usuarios registrados");
             System.out.println("5. Cambiar contrasenia");
             System.out.println("6. Cerrar sesion");
+            System.out.println("7. Buscar canciones");
+            System.out.println("8. Reproduccion y cola");
             System.out.println("================================");
             System.out.print("Seleccione una opcion: ");
 
@@ -276,6 +282,14 @@ public class MenuPrincipal {
                         System.out.println("Sesion cerrada correctamente.");
                         break;
 
+                    case "7":
+                        buscarCancion();
+                        break;
+
+                    case "8":
+                        menuBiblioteca.gestionarReproduccion(administrador, cola);
+                        break;
+
                     default:
                         System.out.println("Opcion invalida.");
                 }
@@ -288,7 +302,7 @@ public class MenuPrincipal {
     }
 
     // Menu del usuario final
-    private void menuUsuarioFinal(UsuarioFinal usuario) {
+    private void menuUsuarioFinal(UsuarioFinal usuario, ColaReproduccion cola) {
 
         String opcion;
 
@@ -308,7 +322,7 @@ public class MenuPrincipal {
             System.out.println("6. Calificar canciones");
             System.out.println("7. Consultar Top 3");
             System.out.println("8. Recargar saldo");
-            System.out.println("9. Cola de reproduccion");
+            System.out.println("9. Reproduccion y cola");
             System.out.println("10. Cambiar contrasenia");
             System.out.println("11. Cerrar sesion");
             System.out.println("================================");
@@ -325,15 +339,15 @@ public class MenuPrincipal {
                         break;
 
                     case "2":
-                        System.out.println("Compra de canciones pendiente.");
+                        seleccionarCancionParaCompra(usuario);
                         break;
 
                     case "3":
-                        System.out.println("Canciones compradas pendiente.");
+                        mostrarCancionesCompradas(usuario);
                         break;
 
                     case "4":
-                        System.out.println("Listas de reproduccion pendiente.");
+                        menuBiblioteca.gestionarListas(usuario);
                         break;
 
                     case "5":
@@ -341,19 +355,19 @@ public class MenuPrincipal {
                         break;
 
                     case "6":
-                        System.out.println("Calificaciones pendiente.");
+                        menuBiblioteca.calificar(usuario);
                         break;
 
                     case "7":
-                        System.out.println("Top 3 pendiente.");
+                        menuBiblioteca.mostrarTop();
                         break;
 
                     case "8":
-                        System.out.println("Recarga de saldo pendiente.");
+                        recargarSaldo(usuario);
                         break;
 
                     case "9":
-                        System.out.println("Cola de reproduccion pendiente.");
+                        menuBiblioteca.gestionarReproduccion(usuario, cola);
                         break;
 
                     case "10":
@@ -902,6 +916,80 @@ public class MenuPrincipal {
 
         System.out.println("Cancion registrada correctamente.");
         System.out.println("Cancion agregada al catalogo musical.");
+    }
+
+    // Solicitar el monto de la recarga
+    private void recargarSaldo(UsuarioFinal usuario) throws SQLException {
+        System.out.print("Monto a recargar en dolares: ");
+        String entrada = scanner.nextLine().trim().replace(',', '.');
+
+        BigDecimal monto;
+        try {
+            monto = new BigDecimal(entrada);
+        } catch (NumberFormatException error) {
+            System.out.println("Ingresa un monto valido, por ejemplo 2.50.");
+            return;
+        }
+
+        controlador.recargarSaldo(usuario, monto);
+        System.out.printf("Recarga registrada. Saldo disponible: $%.2f%n",
+                usuario.getSaldo());
+    }
+
+    // Mostrar la coleccion de canciones del usuario actual
+    private void mostrarCancionesCompradas(UsuarioFinal usuario)
+            throws SQLException {
+        ArrayList<Cancion> canciones = controlador.listarCompras(usuario);
+
+        System.out.println("\n===== MIS CANCIONES COMPRADAS =====");
+
+        if (canciones.isEmpty()) {
+            System.out.println("Todavia no has comprado canciones.");
+            return;
+        }
+
+        for (Cancion cancion : canciones) {
+            System.out.printf("%d. %s - %s%n",
+                    cancion.getIdCancion(),
+                    cancion.getNombre(),
+                    cancion.getArtista().getNombre());
+        }
+    }
+
+    // Mostrar las canciones del catalogo y validar la seleccion para la compra
+    private void seleccionarCancionParaCompra(UsuarioFinal usuario)
+            throws SQLException {
+        ArrayList<Cancion> canciones = controladorCatalogo.listarCanciones();
+
+        if (canciones.isEmpty()) {
+            System.out.println("No hay canciones en el catalogo.");
+            return;
+        }
+
+        for (Cancion cancion : canciones) {
+            System.out.printf("%d. %s ($%.2f)%n",
+                    cancion.getIdCancion(),
+                    cancion.getNombre(),
+                    cancion.getPrecio());
+        }
+
+        System.out.print("ID de la cancion (0 para regresar): ");
+        int idCancion = Integer.parseInt(scanner.nextLine().trim());
+
+        if (idCancion == 0) {
+            return;
+        }
+
+        for (Cancion cancion : canciones) {
+            if (cancion.getIdCancion() == idCancion) {
+                controlador.comprarCancion(usuario, idCancion);
+                System.out.printf("Compra registrada. Saldo disponible: $%.2f%n",
+                        usuario.getSaldo());
+                return;
+            }
+        }
+
+        System.out.println("Ese ID no aparece en el catalogo.");
     }
 
     // Listar las canciones del catalogo

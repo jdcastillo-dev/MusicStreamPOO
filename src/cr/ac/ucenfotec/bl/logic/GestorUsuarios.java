@@ -6,6 +6,9 @@ import cr.ac.ucenfotec.bl.entities.UsuarioFinal;
 import cr.ac.ucenfotec.bl.exceptions.*;
 import cr.ac.ucenfotec.dl.UsuarioDAO;
 import cr.ac.ucenfotec.dl.UsuarioDAOImpl;
+import cr.ac.ucenfotec.dl.CompraDAO;
+import cr.ac.ucenfotec.bl.entities.Cancion;
+import java.math.BigDecimal;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -13,6 +16,7 @@ import java.util.ArrayList;
 public class GestorUsuarios {
 
     private final UsuarioDAO usuarioDAO;
+    private final CompraDAO compraDAO = new CompraDAO();
 
     // Constructor
     public GestorUsuarios() {
@@ -157,6 +161,31 @@ public class GestorUsuarios {
 
         usuarioDAO.actualizarContrasenia(
                 nombreUsuario, nuevaContrasenia);
+    }
+
+    // Registrar la compra y actualizar el saldo de la sesion
+    public void comprarCancion(UsuarioFinal usuario, int idCancion)
+            throws SQLException {
+        usuario.setSaldo(
+                compraDAO.comprar(usuario.getIdUsuario(), idCancion).doubleValue()
+        );
+    }
+
+    public ArrayList<Cancion> listarCompras(UsuarioFinal usuario)
+            throws SQLException {
+        return compraDAO.listarCompras(usuario.getIdUsuario());
+    }
+
+    // Validar el monto y actualizar el saldo de la sesion
+    public void recargarSaldo(UsuarioFinal usuario, BigDecimal monto)
+            throws SQLException {
+        if (monto.signum() <= 0 || monto.scale() > 2) {
+            throw new IllegalArgumentException(
+                    "La recarga debe ser mayor que cero y tener hasta dos decimales.");
+        }
+
+        BigDecimal nuevoSaldo = usuarioDAO.recargarSaldo(usuario.getIdUsuario(), monto);
+        usuario.setSaldo(nuevoSaldo.doubleValue());
     }
 
     // Listar usuarios registrados

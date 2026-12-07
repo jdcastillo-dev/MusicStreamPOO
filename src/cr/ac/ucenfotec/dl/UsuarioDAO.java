@@ -3,6 +3,7 @@ package cr.ac.ucenfotec.dl;
 import cr.ac.ucenfotec.bl.entities.Usuario;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.math.BigDecimal;
 
 public interface UsuarioDAO {
 
@@ -25,4 +26,6 @@ public interface UsuarioDAO {
     ArrayList<Usuario> listarUsuarios() throws SQLException;
 
     boolean existeCedula(String cedula) throws SQLException;
+
+    BigDecimal recargarSaldo(int idUsuario, BigDecimal monto) throws SQLException;
 }
