@@ -167,7 +167,7 @@ public class CancionDAOImpl implements CancionDAO {
     }
 
     // Metodo auxiliar para realizar consultas
-    private ArrayList<Cancion> consultarCanciones(
+    ArrayList<Cancion> consultarCanciones(
             String sql, Object parametro) throws SQLException {
 
         ArrayList<Cancion> canciones = new ArrayList<>();

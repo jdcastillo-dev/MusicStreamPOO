@@ -4,6 +4,8 @@ import cr.ac.ucenfotec.bl.entities.Administrador;
 import cr.ac.ucenfotec.bl.entities.Usuario;
 import cr.ac.ucenfotec.bl.entities.UsuarioFinal;
 import cr.ac.ucenfotec.bl.logic.GestorUsuarios;
+import cr.ac.ucenfotec.bl.entities.Cancion;
+import java.math.BigDecimal;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -90,6 +92,22 @@ public class ControladorUsuarios {
                 nuevaContrasenia,
                 confirmacion
         );
+    }
+
+    // Enviar la solicitud de compra al gestor
+    public void comprarCancion(UsuarioFinal usuario, int idCancion)
+            throws SQLException {
+        gestorUsuarios.comprarCancion(usuario, idCancion);
+    }
+
+    public ArrayList<Cancion> listarCompras(UsuarioFinal usuario)
+            throws SQLException {
+        return gestorUsuarios.listarCompras(usuario);
+    }
+
+    public void recargarSaldo(UsuarioFinal usuario, BigDecimal monto)
+            throws SQLException {
+        gestorUsuarios.recargarSaldo(usuario, monto);
     }
 
     // Listar usuarios

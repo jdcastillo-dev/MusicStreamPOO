@@ -61,3 +61,16 @@ con persistencia de datos en MySQL.
 
 El archivo db.properties contiene las credenciales
 locales de MySQL y no debe subirse a GitHub.
+## Colección, listas y reproducción
+
+El usuario puede comprar canciones, recargar el saldo, administrar sus listas privadas,
+calificar sus compras y consultar tres clasificaciones actualizadas al abrir el menú.
+El administrador puede buscar canciones y reproducir canciones y listas de los usuarios.
+
+Para las pruebas de audio, registra una canción con la ruta de un archivo WAV PCM local.
+La ruta se interpreta en la computadora que ejecuta Java. Usa un archivo de más de
+30 segundos para probar la selección aleatoria de la muestra. La reproducción y la
+cola se abren desde la opción **9** del usuario final o la **8** del administrador.
+
+Consulta [Caso de prueba 2](CASO-PRUEBA-2.md) para repetir las validaciones de compra,
+calificación, reproducción, privacidad y persistencia.

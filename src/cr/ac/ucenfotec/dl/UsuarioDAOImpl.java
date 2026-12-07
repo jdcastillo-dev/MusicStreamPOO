@@ -4,6 +4,7 @@ import cr.ac.ucenfotec.bl.entities.Usuario;
 import cr.ac.ucenfotec.bl.entities.Administrador;
 import cr.ac.ucenfotec.bl.entities.UsuarioFinal;
 import cr.ac.ucenfotec.utils.SeguridadContrasenia;
+import java.math.BigDecimal;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -265,6 +266,53 @@ public class UsuarioDAOImpl implements UsuarioDAO {
             try (ResultSet resultado = statement.executeQuery()) {
 
                 return resultado.next() && resultado.getInt(1) > 0;
+            }
+        }
+    }
+    // Sumar la recarga y devolver el saldo actualizado
+    @Override
+    public BigDecimal recargarSaldo(int idUsuario, BigDecimal monto)
+            throws SQLException {
+        String sqlActualizar = "UPDATE usuarios SET saldo = saldo + ? "
+                + "WHERE id_usuario = ? AND tipo_usuario = 'USUARIO_FINAL' "
+                + "AND saldo + ? <= 99999999.99";
+
+        String sqlConsultar = "SELECT saldo FROM usuarios WHERE id_usuario = ?";
+
+        try (Connection conexion = ConexionBD.obtenerConexion()) {
+            conexion.setAutoCommit(false);
+
+            try (PreparedStatement actualizar = conexion.prepareStatement(sqlActualizar);
+                 PreparedStatement consultar = conexion.prepareStatement(sqlConsultar)) {
+
+                actualizar.setBigDecimal(1, monto);
+                actualizar.setInt(2, idUsuario);
+                actualizar.setBigDecimal(3, monto);
+
+                if (actualizar.executeUpdate() != 1) {
+                    throw new IllegalArgumentException(
+                            "No se pudo recargar. Verifica el usuario y el monto.");
+                }
+
+                consultar.setInt(1, idUsuario);
+                BigDecimal nuevoSaldo;
+
+                try (ResultSet resultado = consultar.executeQuery()) {
+                    if (!resultado.next()) {
+                        throw new SQLException("No se encontro el saldo actualizado.");
+                    }
+                    nuevoSaldo = resultado.getBigDecimal("saldo");
+                }
+
+                conexion.commit();
+                return nuevoSaldo;
+            } catch (SQLException | RuntimeException error) {
+                try {
+                    conexion.rollback();
+                } catch (SQLException errorRollback) {
+                    error.addSuppressed(errorRollback);
+                }
+                throw error;
             }
         }
     }
